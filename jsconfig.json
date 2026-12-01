@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ESNext",
+    "strict": true,
+    "lib": ["ESNext", "DOM"],
+    "skipLibCheck": true,
+    "types": [],
+    "paths": {
+      "enso-plugin": ["../EnsoCode/types/enso-plugin.d.ts"]
+    }
+  },
+  "include": ["src/**/*.js", "main.mjs", "test/**/*.js"]
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模型降智测试</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <h1><span class="h1-icon" data-icon="candy"></span>模型降智测试</h1>
+      <div class="page-actions">
+        <button id="mask" class="icon-button" type="button" aria-label="脱敏" aria-pressed="false" data-tip></button>
+        <button id="clear-all" class="icon-button" type="button" aria-label="清空全部测试记录" data-tip disabled></button>
+        <button id="refresh" class="icon-button" type="button" aria-label="刷新模型列表" data-tip aria-busy="false"></button>
+      </div>
+    </header>
+
+    <section id="connection" class="card connection" hidden>
+      <h2 id="connection-title">无法读取模型配置</h2>
+      <p id="connection-body"></p>
+      <p id="connection-error" class="error" hidden></p>
+      <button id="connection-retry" class="btn" type="button">重试</button>
+    </section>
+
+    <div id="app" hidden>
+      <nav class="tabs card" role="tablist" aria-label="测试类型">
+        <button id="tab-candy" class="tab" role="tab" aria-selected="true" aria-controls="candy-panel" type="button">糖果题</button>
+        <button id="tab-fingerprint" class="tab" role="tab" aria-selected="false" aria-controls="fingerprint-panel" tabindex="-1" type="button">指纹检测</button>
+        <button id="tab-pelican" class="tab" role="tab" aria-selected="false" aria-controls="pelican-panel" tabindex="-1" type="button">画鹈鹕</button>
+      </nav>
+
+      <div id="notices"></div>
+
+      <section id="candy-panel" role="tabpanel" aria-labelledby="tab-candy">
+        <div class="panel-intro">
+          <p>让模型解一道糖果题，答出 <b class="mono">21</b> 即为正确。测试 EnsoCode 里配置的模型，请求直发各 provider 的 OpenAI 兼容接口。</p>
+          <details class="problem">
+            <summary><span class="chev" data-icon="chevron-right"></span>查看题目</summary>
+            <div class="problem-body">
+              <pre class="mono"><code id="candy-prompt"></code></pre>
+              <button class="copy-btn icon-button" type="button" aria-label="复制题目" data-tip data-copy="candy-prompt"></button>
+            </div>
+          </details>
+        </div>
+        <form id="candy-toolbar" class="card toolbar">
+          <label class="field"><span class="field-label">推理强度</span><span class="native-select"><select id="candy-effort"></select></span></label>
+          <label class="field field-narrow"><span class="field-label">每模型次数</span><input id="candy-runs" class="mono" type="number" min="1" max="10" step="1" value="1" required></label>
+          <button id="candy-run-batch" class="btn" type="submit" disabled>测试全部</button>
+        </form>
+        <div class="legend">
+          <span><i class="mark ok" data-icon="circle-check"></i>答对</span>
+          <span><i class="mark bad" data-icon="circle-x"></i>答错</span>
+          <span><i class="mark err" data-icon="circle-alert"></i>请求出错</span>
+          <span><i class="mark err" data-icon="ban"></i>已跳过</span>
+          <span><i class="mark ok dim" data-icon="circle-check"></i>其他推理强度</span>
+        </div>
+        <section class="card credentials" data-test="candy">
+          <div class="cred-filters">
+            <label class="check"><input id="candy-select-all" type="checkbox" aria-label="全选可测试模型"><span>全选</span></label>
+            <span class="native-select small"><select id="candy-provider" aria-label="Provider"></select></span>
+            <button id="candy-clear" class="icon-button" type="button" aria-label="清空糖果测试记录" data-tip></button>
+          </div>
+          <div id="candy-rows" class="rows"></div>
+        </section>
+      </section>
+
+      <section id="fingerprint-panel" role="tabpanel" aria-labelledby="tab-fingerprint" hidden>
+        <div class="panel-intro">
+          <p>通过三次数字生成挑战，识别参考库中最接近的模型。</p>
+          <details class="problem">
+            <summary><span class="chev" data-icon="chevron-right"></span>查看原理</summary>
+            <div class="problem-body principle-body">
+              <p>不同模型写出几百个 1–355 的整数时，偏好的数值、区间、末位数字和相邻数字的变化方式相对稳定。每次测试从参考库的 36 道采样挑战中随机抽取 3 道，把回答与参考库中各模型的指纹比对。</p>
+              <p>相邻数字的变化方式不像语言模型时，不生成排名。三条回答都有效时，给出各模型的归因概率；只有一两条有效时，只给出排名。归因概率只在参考库的模型之间分配，不能证明模型身份。</p>
+              <p>方法与参考库来源：LM Fingerpoint Detector（Ikaleio/lm-detector，MIT）。</p>
+            </div>
+          </details>
+        </div>
+        <form id="fingerprint-toolbar" class="card toolbar">
+          <label class="field field-narrow"><span class="field-label">每模型并发</span><input id="fingerprint-concurrency" class="mono" type="number" min="1" max="3" step="1" value="3" required></label>
+          <button id="fingerprint-run-batch" class="btn" type="submit" disabled>测试全部</button>
+        </form>
+        <div class="legend"><span>每模型 3 次请求（失败或有效数字不足时重试），全插件最多 6 个在途请求。</span></div>
+        <section class="card credentials" data-test="fingerprint">
+          <div class="cred-filters">
+            <label class="check"><input id="fingerprint-select-all" type="checkbox" aria-label="全选可测试模型"><span>全选</span></label>
+            <span class="native-select small"><select id="fingerprint-provider" aria-label="Provider"></select></span>
+            <button id="fingerprint-clear" class="icon-button" type="button" aria-label="清空指纹检测记录" data-tip></button>
+          </div>
+          <div id="fingerprint-rows" class="rows"></div>
+        </section>
+      </section>
+
+      <section id="pelican-panel" role="tabpanel" aria-labelledby="tab-pelican" hidden>
+        <div class="panel-intro">
+          <p>让模型用 SVG 画鹈鹕骑自行车。原版写一个动画 HTML 页面，多合一版在一张图片里加入孙悟空、秦始皇和北极熊，并让鹈鹕喊出糖果题的答案。</p>
+          <details class="problem">
+            <summary><span class="chev" data-icon="chevron-right"></span>查看题目</summary>
+            <div class="problem-body">
+              <div class="native-select small variant-picker"><select id="pelican-prompt-variant" aria-label="题目版本"></select></div>
+              <pre class="mono"><code id="pelican-prompt"></code></pre>
+              <button class="copy-btn icon-button" type="button" aria-label="复制题目" data-tip data-copy="pelican-prompt"></button>
+            </div>
+          </details>
+        </div>
+        <form id="pelican-toolbar" class="card toolbar">
+          <label class="field"><span class="field-label">推理强度</span><span class="native-select"><select id="pelican-effort"></select></span></label>
+          <label class="field"><span class="field-label">版本</span><span class="native-select"><select id="pelican-variant"></select></span></label>
+          <button id="pelican-run-batch" class="btn" type="submit" disabled>测试全部</button>
+        </form>
+        <div class="legend"><span>每个模型 1 次请求（失败或回答中没有代码时重试）。</span></div>
+        <section class="card credentials" data-test="pelican">
+          <div class="cred-filters">
+            <label class="check"><input id="pelican-select-all" type="checkbox" aria-label="全选可测试模型"><span>全选</span></label>
+            <span class="native-select small"><select id="pelican-provider" aria-label="Provider"></select></span>
+            <button id="pelican-clear" class="icon-button" type="button" aria-label="清空鹈鹕测试记录" data-tip></button>
+          </div>
+          <div id="pelican-rows" class="rows"></div>
+        </section>
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <span>方法复刻自 <a href="https://github.com/haowang02/cpa-plugin-codex-candy-eval" target="_blank" rel="noopener noreferrer">CPA Codex Candy Eval</a>（MIT）</span>
+      <span>指纹参考库 <a href="https://github.com/Ikaleio/lm-detector" target="_blank" rel="noopener noreferrer">lm-detector</a>（MIT）</span>
+      <span>v0.1.0</span>
+    </footer>
+  </main>
+  <div id="overlay-root"></div>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "enso-model-eval",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EnsoCode plugin: test configured models for degradation (candy problem, model fingerprint, pelican drawing). Methods ported from haowang02/cpa-plugin-codex-candy-eval.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/",
+    "check": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "markdown-it": "^14.1.0",
+    "temml": "^0.10.0"
+  }
+}
