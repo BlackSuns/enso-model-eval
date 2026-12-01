@@ -50,3 +50,21 @@ test('清空与查找', () => {
   store.clear('all');
   assert.equal(store.history('pelican').a, undefined);
 });
+
+test('单条删除与持久化', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'candy-eval-test-'));
+  const store = new Store(dir);
+  const a = newRecord('m', { status: 'correct' });
+  const b = newRecord('m', { status: 'wrong' });
+  store.add('candy', 'k', a);
+  store.add('candy', 'k', b);
+  assert.equal(store.remove('candy', 'k', 'nope'), false);
+  assert.equal(store.remove('candy', 'k', a.id), true);
+  assert.equal(store.history('candy').k.length, 1);
+  assert.equal(store.save(), null);
+  const reloaded = new Store(dir);
+  assert.equal(reloaded.find('candy', 'k', a.id), null);
+  assert.equal(reloaded.find('candy', 'k', b.id).id, b.id);
+  assert.equal(reloaded.remove('candy', 'k', b.id), true);
+  assert.equal(reloaded.history('candy').k, undefined);
+});

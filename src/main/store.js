@@ -79,6 +79,16 @@ export class Store {
     return (this.history(test)[credentialID] || []).find((r) => r.id === id) || null;
   }
 
+  remove(test, credentialID, id) {
+    const h = this.history(test);
+    const list = h[credentialID] || [];
+    const next = list.filter((r) => r.id !== id);
+    if (next.length === list.length) return false;
+    if (next.length) h[credentialID] = next;
+    else delete h[credentialID];
+    return true;
+  }
+
   clear(test) {
     if (test === 'all') {
       this.records = emptyState();

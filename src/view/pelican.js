@@ -1,5 +1,5 @@
 // 画鹈鹕：缩略画面与放大预览（Shadow DOM 安全渲染），历史元数据。
-import { esc, fmtDate, fmtDuration, fmtTokens, timeAgo, openOverlay, mountPreview } from './components.js';
+import { esc, icon, fmtDate, fmtDuration, fmtTokens, timeAgo, openOverlay, mountPreview } from './components.js';
 import { statusMark } from './marks.js';
 import { state, enso, notify } from './state.js';
 import { findPelicanVariant } from '../shared/constants.js';
@@ -49,6 +49,7 @@ export function historyHTML(a) {
         ${r.duration_ms ? `<span class="meta mono">${esc(fmtDuration(r.duration_ms))}</span>` : ''}
         ${fmtTokens(r) ? `<span class="meta mono">${esc(fmtTokens(r))}</span>` : ''}
         ${r.status === 'completed' ? `<button class="btn ghost" type="button" data-pelican-open="${esc(r.id)}" data-key="${esc(a.key)}">放大</button>` : ''}
+        <button class="icon-button record-delete" type="button" data-delete="${esc(r.id)}" data-key="${esc(a.key)}" aria-label="删除这条记录" data-tip="删除这条记录">${icon('trash-2')}</button>
       </div>
       ${r.error ? `<div class="history-body"><div class="error-text">${esc(r.error)}</div></div>` : ''}
       ${r.status === 'completed' ? `<div class="history-body">${thumbHTML(a, r)}</div>` : ''}

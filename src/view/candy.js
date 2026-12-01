@@ -1,5 +1,5 @@
 // 糖果题：最近一次、按当前推理强度的正确率、最近 20 次与历史答案。
-import { esc, fmtDate, fmtDuration, fmtTokens, timeAgo } from './components.js';
+import { esc, icon, fmtDate, fmtDuration, fmtTokens, timeAgo } from './components.js';
 import { statusMark } from './marks.js';
 import { state } from './state.js';
 
@@ -32,6 +32,7 @@ export function historyHTML(a) {
         ${r.duration_ms ? `<span class="meta mono">${esc(fmtDuration(r.duration_ms))}</span>` : ''}
         ${fmtTokens(r) ? `<span class="meta mono" data-tip="输入 / 输出 Token">${esc(fmtTokens(r))}</span>` : ''}
         ${r.attempts > 1 ? `<span class="meta">重试 ${r.attempts - 1} 次</span>` : ''}
+        <button class="icon-button record-delete" type="button" data-delete="${esc(r.id)}" data-key="${esc(a.key)}" aria-label="删除这条记录" data-tip="删除这条记录">${icon('trash-2')}</button>
       </div>
       <div class="history-body">
         ${r.status === 'failed' || r.status === 'skipped'

@@ -186,6 +186,15 @@ var Store = class {
   find(test, credentialID, id) {
     return (this.history(test)[credentialID] || []).find((r) => r.id === id) || null;
   }
+  remove(test, credentialID, id) {
+    const h = this.history(test);
+    const list = h[credentialID] || [];
+    const next = list.filter((r) => r.id !== id);
+    if (next.length === list.length) return false;
+    if (next.length) h[credentialID] = next;
+    else delete h[credentialID];
+    return true;
+  }
   clear(test) {
     if (test === "all") {
       this.records = emptyState();
@@ -1325,6 +1334,23 @@ async function activate(enso) {
     const record = store.find(test, String(args?.key || ""), String(args?.id || ""));
     if (!record) throw businessError("\u8BB0\u5F55\u4E0D\u5B58\u5728\uFF0C\u53EF\u80FD\u5DF2\u88AB\u6E05\u7A7A");
     return record;
+  });
+  enso.renderer.handle("record.delete", async (args) => {
+    const test = String(args?.test || "");
+    if (!TESTS.includes(test)) throw businessError("\u672A\u77E5\u6D4B\u8BD5\u7C7B\u578B");
+    const key = String(args?.key || "");
+    const id = String(args?.id || "");
+    const previous = JSON.stringify(store.records);
+    const deleted = store.remove(test, key, id);
+    if (!deleted) return { deleted: false };
+    const err = store.save();
+    if (err) {
+      store.records = JSON.parse(previous);
+      throw businessError("\u5220\u9664\u8BB0\u5F55\u5931\u8D25\uFF1A" + err.message);
+    }
+    recordsDirty = true;
+    scheduleEmit();
+    return { deleted: true };
   });
   active = { manager, store };
 }

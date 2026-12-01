@@ -7,7 +7,7 @@ import {
   visibleModels, availableModel,
 } from './state.js';
 import { render } from './render.js';
-import { runTest, runBatch, cancelTest, clearRecords } from './actions.js';
+import { runTest, runBatch, cancelTest, clearRecords, deleteRecord } from './actions.js';
 import { openDetail } from './fingerprint.js';
 import { openPreview } from './pelican.js';
 import { TESTS, CANDY_PROMPT, PELICAN_VARIANTS, findPelicanVariant } from '../shared/constants.js';
@@ -140,6 +140,8 @@ document.addEventListener('click', (e) => {
   }
   const pelicanOpen = t.closest?.('[data-pelican-open]');
   if (pelicanOpen) return openPreview(pelicanOpen.dataset.key, pelicanOpen.dataset.pelicanOpen);
+  const del = t.closest?.('[data-delete]');
+  if (del && test) return deleteRecord(test, del.dataset.key, del.dataset.delete);
   const fpDetail = t.closest?.('[data-fp-detail]');
   if (fpDetail) return openDetail(fpDetail.dataset.key, fpDetail.dataset.fpDetail);
   const copy = t.closest?.('[data-copy]');

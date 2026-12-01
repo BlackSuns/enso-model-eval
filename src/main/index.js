@@ -177,6 +177,24 @@ export async function activate(enso) {
     return record;
   });
 
+  enso.renderer.handle('record.delete', async (args) => {
+    const test = String(args?.test || '');
+    if (!TESTS.includes(test)) throw businessError('未知测试类型');
+    const key = String(args?.key || '');
+    const id = String(args?.id || '');
+    const previous = JSON.stringify(store.records);
+    const deleted = store.remove(test, key, id);
+    if (!deleted) return { deleted: false };
+    const err = store.save();
+    if (err) {
+      store.records = JSON.parse(previous);
+      throw businessError('删除记录失败：' + err.message);
+    }
+    recordsDirty = true;
+    scheduleEmit();
+    return { deleted: true };
+  });
+
   active = { manager, store };
 }
 

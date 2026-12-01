@@ -40,6 +40,7 @@ export function historyHTML(a) {
         <span class="grow"></span>
         ${r.duration_ms ? `<span class="meta mono">${esc(fmtDuration(r.duration_ms))}</span>` : ''}
         <button class="btn ghost" type="button" data-fp-detail="${esc(r.id)}" data-key="${esc(a.key)}">详情</button>
+        <button class="icon-button record-delete" type="button" data-delete="${esc(r.id)}" data-key="${esc(a.key)}" aria-label="删除这条记录" data-tip="删除这条记录">${icon('trash-2')}</button>
       </div>
       ${r.error ? `<div class="history-body"><div class="error-text">${esc(r.error)}</div></div>` : ''}
     </div>`).join('');

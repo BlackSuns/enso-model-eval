@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "dev.blacksuns.modeleval",
   "name": "模型降智测试",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "用糖果题、模型指纹与画鹈鹕测试 EnsoCode 里配置的模型是否降智。方法复刻自 haowang02/cpa-plugin-codex-candy-eval（MIT）。",
   "icon": "icon.svg",
   "engines": { "enso": ">=0.3.6" },
@@ -18,7 +18,8 @@
       { "name": "test.run", "timeoutMs": 30000 },
       { "name": "test.cancel", "timeoutMs": 5000 },
       { "name": "records.clear", "timeoutMs": 10000 },
-      { "name": "record.get", "timeoutMs": 10000 }
+      { "name": "record.get", "timeoutMs": 10000 },
+      { "name": "record.delete", "timeoutMs": 10000 }
     ],
     "configuration": [],
     "schedules": []

@@ -18205,6 +18205,7 @@
         ${r.duration_ms ? `<span class="meta mono">${esc(fmtDuration(r.duration_ms))}</span>` : ""}
         ${fmtTokens(r) ? `<span class="meta mono" data-tip="\u8F93\u5165 / \u8F93\u51FA Token">${esc(fmtTokens(r))}</span>` : ""}
         ${r.attempts > 1 ? `<span class="meta">\u91CD\u8BD5 ${r.attempts - 1} \u6B21</span>` : ""}
+        <button class="icon-button record-delete" type="button" data-delete="${esc(r.id)}" data-key="${esc(a.key)}" aria-label="\u5220\u9664\u8FD9\u6761\u8BB0\u5F55" data-tip="\u5220\u9664\u8FD9\u6761\u8BB0\u5F55">${icon("trash-2")}</button>
       </div>
       <div class="history-body">
         ${r.status === "failed" || r.status === "skipped" ? `<div class="error-text">${esc(r.error || "\u8BF7\u6C42\u5931\u8D25")}</div>` : `<div class="answer-md" data-answer="${esc(r.id)}"></div>`}
@@ -18253,6 +18254,7 @@
         <span class="grow"></span>
         ${r.duration_ms ? `<span class="meta mono">${esc(fmtDuration(r.duration_ms))}</span>` : ""}
         <button class="btn ghost" type="button" data-fp-detail="${esc(r.id)}" data-key="${esc(a.key)}">\u8BE6\u60C5</button>
+        <button class="icon-button record-delete" type="button" data-delete="${esc(r.id)}" data-key="${esc(a.key)}" aria-label="\u5220\u9664\u8FD9\u6761\u8BB0\u5F55" data-tip="\u5220\u9664\u8FD9\u6761\u8BB0\u5F55">${icon("trash-2")}</button>
       </div>
       ${r.error ? `<div class="history-body"><div class="error-text">${esc(r.error)}</div></div>` : ""}
     </div>`).join("");
@@ -18354,6 +18356,7 @@
         ${r.duration_ms ? `<span class="meta mono">${esc(fmtDuration(r.duration_ms))}</span>` : ""}
         ${fmtTokens(r) ? `<span class="meta mono">${esc(fmtTokens(r))}</span>` : ""}
         ${r.status === "completed" ? `<button class="btn ghost" type="button" data-pelican-open="${esc(r.id)}" data-key="${esc(a.key)}">\u653E\u5927</button>` : ""}
+        <button class="icon-button record-delete" type="button" data-delete="${esc(r.id)}" data-key="${esc(a.key)}" aria-label="\u5220\u9664\u8FD9\u6761\u8BB0\u5F55" data-tip="\u5220\u9664\u8FD9\u6761\u8BB0\u5F55">${icon("trash-2")}</button>
       </div>
       ${r.error ? `<div class="history-body"><div class="error-text">${esc(r.error)}</div></div>` : ""}
       ${r.status === "completed" ? `<div class="history-body">${thumbHTML(a, r)}</div>` : ""}
@@ -18600,6 +18603,25 @@
       flash("\u6E05\u7A7A\u6D4B\u8BD5\u8BB0\u5F55\u5931\u8D25\uFF1A" + err.message, "error");
     }
   }
+  async function deleteRecord(test2, key, id) {
+    const ok = await confirmOverlay({
+      title: "\u5220\u9664\u8FD9\u6761\u8BB0\u5F55\uFF1F",
+      message: "\u5220\u9664\u540E\u65E0\u6CD5\u6062\u590D\u3002\u6B63\u5728\u8FDB\u884C\u7684\u6D4B\u8BD5\u4E0D\u53D7\u5F71\u54CD\u3002",
+      confirmLabel: "\u5220\u9664",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      const r = await enso.call("record.delete", { test: test2, key, id });
+      state.pelicanCache.delete(key + ":" + id);
+      state.fpCache.delete(key + ":" + id);
+      if (r?.deleted === false) flash("\u8BB0\u5F55\u4E0D\u5B58\u5728\uFF0C\u53EF\u80FD\u5DF2\u88AB\u5220\u9664", "warning");
+      else flash("\u5DF2\u5220\u9664\u8BB0\u5F55", "success");
+      reload();
+    } catch (err) {
+      flash("\u5220\u9664\u8BB0\u5F55\u5931\u8D25\uFF1A" + err.message, "error");
+    }
+  }
 
   // src/view/app.js
   function applyTheme(theme) {
@@ -18718,6 +18740,8 @@
     }
     const pelicanOpen = t.closest?.("[data-pelican-open]");
     if (pelicanOpen) return openPreview(pelicanOpen.dataset.key, pelicanOpen.dataset.pelicanOpen);
+    const del = t.closest?.("[data-delete]");
+    if (del && test2) return deleteRecord(test2, del.dataset.key, del.dataset.delete);
     const fpDetail = t.closest?.("[data-fp-detail]");
     if (fpDetail) return openDetail(fpDetail.dataset.key, fpDetail.dataset.fpDetail);
     const copy = t.closest?.("[data-copy]");

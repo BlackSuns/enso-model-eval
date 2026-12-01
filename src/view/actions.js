@@ -57,3 +57,23 @@ export async function clearRecords(test) {
     flash('清空测试记录失败：' + err.message, 'error');
   }
 }
+
+export async function deleteRecord(test, key, id) {
+  const ok = await confirmOverlay({
+    title: '删除这条记录？',
+    message: '删除后无法恢复。正在进行的测试不受影响。',
+    confirmLabel: '删除',
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    const r = await enso.call('record.delete', { test, key, id });
+    state.pelicanCache.delete(key + ':' + id);
+    state.fpCache.delete(key + ':' + id);
+    if (r?.deleted === false) flash('记录不存在，可能已被删除', 'warning');
+    else flash('已删除记录', 'success');
+    reload();
+  } catch (err) {
+    flash('删除记录失败：' + err.message, 'error');
+  }
+}
