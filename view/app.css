@@ -454,6 +454,9 @@ body {
 * {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 html,
 body {
   margin: 0;
@@ -666,6 +669,24 @@ input[type=number] {
 .check input {
   accent-color: var(--accent);
   margin: 0;
+}
+.search {
+  flex: 1 1 120px;
+  min-width: 80px;
+  padding: 4px 9px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--control-line);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.search::placeholder {
+  color: var(--faint);
+}
+.search:focus {
+  outline: none;
+  border-color: var(--control-hover-line);
 }
 .switch {
   position: relative;

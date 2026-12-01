@@ -32,6 +32,7 @@ export const state = {
   tab: pref('tab', 'candy'),
   masked: pref('masked', false),
   provider: pref('filter.provider', 'all'),
+  search: '',
   selections: Object.fromEntries(TESTS.map((t) => [t, new Set()])),
   expanded: Object.fromEntries(TESTS.map((t) => [t, new Set()])),
   pelicanCache: new Map(),
@@ -55,8 +56,10 @@ export function providerChoices() {
 }
 
 export function visibleModels() {
+  const q = state.search.trim().toLowerCase();
   return models()
     .filter((m) => state.provider === 'all' || m.providerId === state.provider)
+    .filter((m) => !q || m.modelId.toLowerCase().includes(q) || m.providerName.toLowerCase().includes(q))
     .sort((a, b) => a.providerName.localeCompare(b.providerName) || compareModels(a.modelId, b.modelId));
 }
 

@@ -18085,6 +18085,7 @@
     tab: pref("tab", "candy"),
     masked: pref("masked", false),
     provider: pref("filter.provider", "all"),
+    search: "",
     selections: Object.fromEntries(TESTS.map((t) => [t, /* @__PURE__ */ new Set()])),
     expanded: Object.fromEntries(TESTS.map((t) => [t, /* @__PURE__ */ new Set()])),
     pelicanCache: /* @__PURE__ */ new Map(),
@@ -18105,7 +18106,8 @@
     return [...byId.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }
   function visibleModels() {
-    return models().filter((m) => state.provider === "all" || m.providerId === state.provider).sort((a, b) => a.providerName.localeCompare(b.providerName) || compareModels(a.modelId, b.modelId));
+    const q = state.search.trim().toLowerCase();
+    return models().filter((m) => state.provider === "all" || m.providerId === state.provider).filter((m) => !q || m.modelId.toLowerCase().includes(q) || m.providerName.toLowerCase().includes(q)).sort((a, b) => a.providerName.localeCompare(b.providerName) || compareModels(a.modelId, b.modelId));
   }
   function modelBlocker(m) {
     if (!m.supported) return "\u63A5\u53E3\u7C7B\u578B\u4E0D\u53D7\u652F\u6301\uFF1A" + m.api;
@@ -18429,6 +18431,8 @@
     const choices = providerChoices();
     if (!choices.some(([id]) => id === state.provider)) state.provider = "all";
     fillSelect($(test2 + "-provider"), [["all", "\u5168\u90E8 Provider"], ...choices], state.provider);
+    const search = $(test2 + "-search");
+    if (search && search.value !== state.search) search.value = state.search;
   }
   function rowHTML(test2, a) {
     const expanded = state.expanded[test2].has(a.key);
@@ -18687,6 +18691,13 @@
       const value = t.type === "number" ? t.valueAsNumber : t.value;
       state.toolbar[testName][key] = value;
       savePref(t.id, value);
+      notify();
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.id?.endsWith("-search")) {
+      state.search = t.value;
       notify();
     }
   });

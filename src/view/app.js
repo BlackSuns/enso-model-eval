@@ -113,6 +113,15 @@ document.addEventListener('change', (e) => {
   }
 });
 
+/* 模型搜索：逐键实时过滤 */
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id?.endsWith('-search')) {
+    state.search = t.value;
+    notify();
+  }
+});
+
 /* 行内操作 */
 document.addEventListener('click', (e) => {
   const t = e.target;

@@ -43,6 +43,8 @@ function renderFilters(test) {
   const choices = providerChoices();
   if (!choices.some(([id]) => id === state.provider)) state.provider = 'all';
   fillSelect($(test + '-provider'), [['all', '全部 Provider'], ...choices], state.provider);
+  const search = $(test + '-search');
+  if (search && search.value !== state.search) search.value = state.search;
 }
 
 function rowHTML(test, a) {

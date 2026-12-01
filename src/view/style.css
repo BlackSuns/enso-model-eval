@@ -40,6 +40,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
   background: var(--bg); color: var(--ink);
@@ -107,6 +108,12 @@ input[type="number"] {
 }
 .check { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
 .check input { accent-color: var(--accent); margin: 0; }
+.search {
+  flex: 1 1 120px; min-width: 80px; padding: 4px 9px; border-radius: var(--radius-s);
+  border: 1px solid var(--control-line); background: var(--field); color: var(--ink); font: inherit; font-size: 12px;
+}
+.search::placeholder { color: var(--faint); }
+.search:focus { outline: none; border-color: var(--control-hover-line); }
 
 /* 开关 */
 .switch { position: relative; display: inline-flex; width: 30px; height: 18px; flex: none; cursor: pointer; }
